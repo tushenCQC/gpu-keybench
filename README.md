@@ -1,5 +1,15 @@
 # GPU Keybench · RTX 4060 Ti 16 GB
 
+## 补充报告与转载许可 / Follow-up and reuse
+
+[中文补充报告](issue433-follow-up/Report-ZH.pdf) · [English follow-up](issue433-follow-up/Report-EN.pdf) · [证据包 / Evidence ZIP](Issue433-evidence-MIT.zip) · [校验值 / Checksums](issue433-follow-up/SHA256SUMS.txt) · [说明 / Guide](issue433-follow-up/README.md) · [License](LICENSE)
+
+本分支现以标准 MIT 许可重新提供 GPU Keybench 作者拥有权利的报告、图表、测量数据及验证代码。允许其他仓库收录、修改和再分发，随副本保留 LICENSE 即可。这包括与原报告固定版本字节一致的 blocks.csv。本页下方是初版说明，后续 H3 和混合负载数据见补充报告。
+
+The GPU Keybench authors reissue their reports, charts, measurements and verification code on this branch under the standard MIT license. Other repositories may copy, adapt and redistribute them with LICENSE, including the byte-identical blocks.csv from the first report. The original guide below describes the first release. See the follow-up for H3 and mixed-load results.
+
+## 原始报告 / Original report
+
 [中文报告](GPU-Keybench-ZH.pdf) · [English report](GPU-Keybench-EN.pdf) · [中文 Markdown](GPU-Keybench-ZH.md) · [English Markdown](GPU-Keybench-EN.md)
 
 [GPU Keybench · 测量工具 / Measurement tool](https://github.com/tushenCQC/gpu-keybench) · [Windows v1.0.1](https://github.com/tushenCQC/gpu-keybench/releases/tag/v1.0.1)

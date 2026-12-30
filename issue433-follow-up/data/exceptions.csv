@@ -1,0 +1,6 @@
+run,state,test,cause,partial_block_rows,last_sample_step,accepted_for_averages
+R05,B34,04,status_read_denied,0,,no
+R15,F36a,04,status_read_denied,26,,no
+R16,F36a,04,status_read_denied,14,,no
+R30,T34,08,thermal_flag_stop,,8,no
+R31,T34,08,duplicate_guard,,,no
