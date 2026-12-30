@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 using System.Collections.Generic;
 using System.Reflection;
 
-[assembly:AssemblyVersion("1.0.0.0")]
+[assembly:AssemblyVersion("1.0.1.0")]
 [assembly:AssemblyProduct("GPU Keybench")]
 [assembly:AssemblyCompany("GPU Keybench contributors")]
 
@@ -36,7 +36,7 @@ namespace Keybench {
     }
  }
  public static partial class Engine {
-    public const string Version="1.0.0";
+    public const string Version="1.0.1";
     public static readonly CultureInfo Inv=CultureInfo.InvariantCulture;
     public static readonly string Home=AppDomain.CurrentDomain.BaseDirectory;
     public static readonly string Store=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"GPUKeybench");

@@ -10,7 +10,7 @@ All example screenshots use synthetic data. [Chinese example](docs/baseline-zh.p
 
 ## Quick start
 
-1. Extract the entire `GPU-Keybench-1.0.0-win-x64.zip` release and start `GPUKeybench.exe`. Tested on Windows 11 x64 with .NET Framework 4.8 and one NVIDIA RTX 4060 Ti. Requires the driver's nvidia-smi, NVML and CUDA libraries. The application stops testing if multiple NVIDIA devices are visible.
+1. Extract the entire `GPU-Keybench-1.0.1-win-x64.zip` release and start `GPUKeybench.exe`. Tested on Windows 11 x64 with .NET Framework 4.8 and one NVIDIA RTX 4060 Ti. Requires the driver's nvidia-smi, NVML and CUDA libraries. The application stops testing if multiple NVIDIA devices are visible.
 2. Status works without Python. For tests, choose **Select Python** and pick a trusted `python.exe` with CUDA-enabled PyTorch, or set `GPU_KEYBENCH_PYTHON` to its full path. The environment variable takes precedence. Tested with Python 3.12 and PyTorch 2.14.1+cu130. Python, PyTorch and NVIDIA binaries are not bundled.
 3. Stop competing GPU jobs. Allow at least 3 GiB of free VRAM. Press **T** for one benchmark or **F5** to refresh. GPU load, temperature and power can rise temporarily. No administrator rights are required. The binaries are unsigned. Verify the published SHA-256 before use.
 4. Choose **Set reference** to save the current run for comparison. This replaces the previous reference after confirmation. A user-selected reference is only a stock baseline if you measured the stock configuration. References are matched on GPU model, VRAM, driver and PyTorch/CUDA runtime. Recreate the reference after replacing the card, even with the same model.

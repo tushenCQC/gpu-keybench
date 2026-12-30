@@ -23,7 +23,7 @@ namespace Keybench {
     const int W=1032,H=694;
     const string Ink="#EAF1FA", Muted="#9CAEC5",Soft="#BED0E3",Teal="#52E6C3",Blue="#9AC1FF",Line="#283B51",Base="#0D1624";
     readonly Window win;
-    readonly Canvas cv=new Canvas{Width=W,Height=H,SnapsToDevicePixels=true,UseLayoutRounding=true};
+    readonly Canvas cv=new Canvas{ClipToBounds=true,SnapsToDevicePixels=true,UseLayoutRounding=true};
     readonly BitmapImage key;
     bool en,busy,archive;
     string error;
@@ -31,7 +31,97 @@ namespace Keybench {
     string L(string zh,string english){return en?english:zh;}
     static Brush B(string s){var b=(SolidColorBrush)new BrushConverter().ConvertFromString(s);b.Freeze();return b;}
     static void Tag(FrameworkElement c,string id){if(!String.IsNullOrEmpty(id))AutomationProperties.SetAutomationId(c,id);}
-    void Put(FrameworkElement e,double x,double y,double w,double h){e.Width=w;e.Height=h;Canvas.SetLeft(e,x);Canvas.SetTop(e,y);cv.Children.Add(e);}
+    // Coordinates describe the nominal layout only. Controls are measured directly at their final
+    // size. No bitmap, Viewbox or text transform is scaled when the window changes size.
+    sealed class Slot {
+        public FrameworkElement E;
+        public double X,Y,Width,Height,Points;
+    }
+    readonly System.Collections.Generic.List<Slot> elements=new System.Collections.Generic.List<Slot>();
+    double screenWidth=W,screenHeight=H;
+    void Put(FrameworkElement e,double x,double y,double w,double h){
+        var c=e as Control;var t=e as TextBlock;
+        elements.Add(new Slot{E=e,X=x,Y=y,Width=w,Height=h,Points=t!=null?t.FontSize:c!=null?c.FontSize:0});
+        cv.Children.Add(e);
+    }
+    static double Pixel(double value){return Math.Round(value,MidpointRounding.AwayFromZero);}
+    void Reflow(double width,double height){
+        if(width<1||height<1)return;
+        screenWidth=width;screenHeight=height;
+        double sx=width/W,sy=height/H;
+        double head=Math.Min(sy,Math.Max(1.07,sx*1.04));
+        double card=Math.Min(sy,Math.Max(1.23,sx*1.12));
+        double dataTop=222*head+134*card;
+        double dataBottom=height-118*head;
+        double rowHeight=(dataBottom-dataTop)/5.0;
+        bool stack=rowHeight>=61 && sx<1.06 && sy>sx*1.25;
+        double font=Math.Max(.82,Math.Min(2.35,Math.Min(sx<1?Math.Min(1.0,sx*1.17):sx,sy*1.12)));
+        Func<double,double> ymap=y=>y<=123?y*head:
+            y<=257?123*head+(y-123)*card:
+            y<=356?123*head+134*card+(y-257)*head:
+            y<=576?dataTop+(y-356)*rowHeight/44.0:height-(H-y)*head;
+        foreach(var a in elements){
+            var e=a.E;var t=e as TextBlock;var b=e as Button;
+            double x=a.X*sx,y=ymap(a.Y),w=a.Width*sx,h=ymap(a.Y+a.Height)-y;
+            bool inRow=a.Y>=356 && a.Y<576 && a.Height<40;
+            int row=(int)Math.Floor((a.Y-356)/44.0);
+            double center=dataTop+(row+0.5)*rowHeight;
+            if(t!=null){
+                double scale=font;
+                if(inRow)scale=Math.Max(0.84,Math.Min(2.35,Math.Min(sx*1.13,rowHeight/39)));
+                if(stack && inRow)scale=1.02;
+                double p=Math.Max(12,Pixel(a.Points*scale));
+                string id=AutomationProperties.GetAutomationId(t);
+                bool staged=stack && inRow && (a.Width==100||a.Width==109) && (id.EndsWith("Low")||id.EndsWith("High")||id.EndsWith("Gain"));
+                bool percent=id.EndsWith("Gain");
+                bool aggregate=id.EndsWith("Total") && inRow && stack;
+                if(staged){
+                    double start=a.X<511?280:511;
+                    x=(start+3)*sx;w=(231-6)*sx;
+                    t.TextAlignment=TextAlignment.Center;
+                    p=percent?14:18;
+                }else if(aggregate){
+                    x=741*sx;w=248*sx;t.TextAlignment=TextAlignment.Center;
+                }else if(id.EndsWith("Low") || (id.EndsWith("High")&&a.Width==100))t.TextAlignment=TextAlignment.Right;
+                if(a.Y==174 && sx<.93)p=Math.Min(p,Math.Max(15,Pixel(23*sx)));
+                t.FontSize=p;
+                // Adapt to real glyph widths, including translated labels and mixed CJK/Latin fonts.
+                t.Width=double.NaN;t.Height=double.NaN;
+                t.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
+                while(t.DesiredSize.Width>Math.Floor(w)-1 && p>11){
+                    p--;t.FontSize=p;t.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
+                }
+                double textH=t.DesiredSize.Height;
+                h=Math.Ceiling(textH+1);
+                if(inRow){
+                    y=center-textH/2.0;
+                    if(staged)y+=percent?12:-10;
+                    if(aggregate)y-=6;
+                }else{
+                    y=ymap(a.Y+a.Points*.67)-textH/2.0;
+                }
+            }else if(b!=null){
+                b.FontSize=Pixel(14*Math.Max(.86,Math.Min(font,2)));
+            }else if(e is Image || e is System.Windows.Shapes.Path || (a.Width==34 && a.Height==34)){
+                double side=Math.Min(w,h);
+                x+=(w-side)*.5;y+=(h-side)*.5;
+                w=side;h=side;
+                if(e is System.Windows.Shapes.Path){
+                    var path=(System.Windows.Shapes.Path)e;
+                    path.Stretch=Stretch.Uniform;
+                    path.StrokeThickness=Math.Max(1.4,1.6*side/25);
+                }
+            }else if(inRow&&a.Height==6){
+                h=Pixel(Math.Max(4,6*font));
+                y=center-h/2;
+                if(stack){x=805*sx;w=125*sx*a.Width/93;y+=16;}
+            }
+            double right=Pixel(x+w),bottom=Pixel(y+h);
+            x=Pixel(x);y=Pixel(y);
+            e.Width=Math.Max(1,right-x);e.Height=Math.Max(1,bottom-y);
+            Canvas.SetLeft(e,x);Canvas.SetTop(e,y);
+        }
+    }
     Border Box(double x,double y,double w,double h,string color,int r=0,string stroke=null){
         var b=new Border{CornerRadius=new CornerRadius(r),Background=B(color)};
         if(stroke!=null){b.BorderThickness=new Thickness(1);b.BorderBrush=B(stroke);}
@@ -39,7 +129,7 @@ namespace Keybench {
     }
     TextBlock Text(string value,int x,int y,int w,int size=14,string color=Ink,bool bold=false,string align="left",string id="",string tip=null){
         var t=new TextBlock{Text=value,FontSize=size,Foreground=B(color),FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,
-          FontFamily=new FontFamily("Segoe UI, Microsoft YaHei UI"),TextTrimming=TextTrimming.CharacterEllipsis,
+          FontFamily=new FontFamily(!String.IsNullOrEmpty(value)&&value.Any(ch=>ch>=0x4E00&&ch<=0x9FFF)?"Microsoft YaHei UI":"Segoe UI"),TextTrimming=TextTrimming.CharacterEllipsis,
           TextAlignment=align=="right"?TextAlignment.Right:align=="center"?TextAlignment.Center:TextAlignment.Left};
         if(tip!=null)t.ToolTip=tip;
         Tag(t,id); Put(t,x,y,w,size*1.65+1); return t;
@@ -96,13 +186,17 @@ namespace Keybench {
         using(var io=Assembly.GetExecutingAssembly().GetManifestResourceStream("key.png")){
             key.BeginInit();key.CacheOption=BitmapCacheOption.OnLoad;key.StreamSource=io;key.EndInit();key.Freeze();
         }
-        TextOptions.SetTextFormattingMode(cv,TextFormattingMode.Display);
+        TextOptions.SetTextFormattingMode(cv,TextFormattingMode.Ideal);
+        TextOptions.SetTextRenderingMode(cv,TextRenderingMode.Grayscale);
+        TextOptions.SetTextHintingMode(cv,TextHintingMode.Fixed);
+        RenderOptions.SetBitmapScalingMode(cv,BitmapScalingMode.HighQuality);
         if(offline)return;
         var area=SystemParameters.WorkArea;
         double f=Math.Min(1,Math.Min((area.Width-40)/(W+16.0),(area.Height-42)/(H+40.0)));
         win=new Window{Icon=key,WindowStartupLocation=WindowStartupLocation.CenterScreen,Width=W*f+16,Height=H*f+40,
-             Background=B(Base),MinWidth=Math.Min(760,W*f),MinHeight=Math.Min(520,H*f),
-             Content=new Viewbox{Stretch=Stretch.Uniform,Child=cv}};
+             Background=B(Base),UseLayoutRounding=true,SnapsToDevicePixels=true,MinWidth=Math.Min(720,W*f),MinHeight=Math.Min(574,H*f),
+             HorizontalContentAlignment=HorizontalAlignment.Stretch,VerticalContentAlignment=VerticalAlignment.Stretch,Content=cv};
+        cv.SizeChanged+=delegate(object sender,SizeChangedEventArgs e){Reflow(e.NewSize.Width,e.NewSize.Height);};
         win.KeyDown+=delegate(object o,KeyEventArgs e){
             if(e.IsRepeat||Keyboard.Modifiers!=ModifierKeys.None)return;
             if(e.Key==Key.F5)Refresh(false);
@@ -146,7 +240,7 @@ namespace Keybench {
     }
     void Paint(){
         if(win!=null)win.Title=L("显卡解锁检查  ·  GPU Keybench","GPU Keybench  ·  GPU performance");
-        cv.Children.Clear();cv.Background=B(Base);
+        cv.Children.Clear();elements.Clear();cv.Background=B(Base);
         Box(0,0,W,78,"#111F32");Box(0,77,W,1,Line);
         Put(new Image{Source=key},25,14,49,49);
         Text("GPU Keybench",87,19,210,23,Ink,true);
@@ -195,6 +289,7 @@ namespace Keybench {
         Text(staged?L("各阶段对比前一列，总提升与原厂对比，包含功耗和频率差异。","Each stage vs the previous one. Total vs stock includes power and clock changes."):
             L("总提升与保存的基准对比。按 T 运行短测。","Total gain compares against your saved reference. Press T to benchmark."),30,642,790,13,Muted);
         Text("v"+Engine.Version+"     /     MCP",822,642,177,13,Muted,true,"right");
+        Reflow(screenWidth,screenHeight);
     }
 
     void Table(Snapshot r,bool staged){
@@ -236,17 +331,19 @@ namespace Keybench {
         }
         Box(43,575,946,1,Line);
     }
-    public void Render(Snapshot initial,Snapshot prior,bool showPrior,string file){
+    public void Render(Snapshot initial,Snapshot prior,bool showPrior,string file,int width=W,int height=H){
+        screenWidth=width;screenHeight=height;cv.Width=width;cv.Height=height;
         now=initial;history=prior;archive=showPrior;Paint();
-        cv.Measure(new Size(W,H));cv.Arrange(new Rect(0,0,W,H));cv.UpdateLayout();
+        cv.Measure(new Size(width,height));cv.Arrange(new Rect(0,0,width,height));cv.UpdateLayout();
         foreach(var t in cv.Children.OfType<TextBlock>()){
             var probe=new TextBlock{Text=t.Text,FontFamily=t.FontFamily,FontSize=t.FontSize,FontWeight=t.FontWeight};
-            TextOptions.SetTextFormattingMode(probe,TextFormattingMode.Display);
+            TextOptions.SetTextFormattingMode(probe,TextFormattingMode.Ideal);
             probe.Measure(new Size(3000,400));
             if(probe.DesiredSize.Width>t.Width+1 || probe.DesiredSize.Height>t.Height+1)
                throw new Exception("Label clipped: "+t.Text);
         }
-        var bmp=new RenderTargetBitmap(W*2,H*2,192,192,PixelFormats.Pbgra32);bmp.Render(cv);
+        if(file==null)return;
+        var bmp=new RenderTargetBitmap(width,height,96,96,PixelFormats.Pbgra32);bmp.Render(cv);
         var enc=new PngBitmapEncoder();enc.Frames.Add(BitmapFrame.Create(bmp));
         using(var f=File.Create(file))enc.Save(f);
     }
@@ -261,6 +358,7 @@ namespace Keybench {
         t.Start();win.ShowDialog();t.Stop();
     }
     [STAThread] static int Main(){
+        AppContext.SetSwitch("Switch.System.Windows.DoNotScaleForDpiChanges",false);
         bool first;
         using(var again=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\GPUKeybench_v1",out first)){
             if(!first){again.Set();return 0;}

@@ -24,7 +24,7 @@ if($ClassicRoot){
 & $compiler "/out:$dir\GPUKeybench.Mcp.exe" @common "$src\Mcp.cs"
 if($LASTEXITCODE){throw 'MCP build failed.'}
 $wpf='WindowsBase','PresentationCore','PresentationFramework'|ForEach-Object {"/r:$base\WPF\$_.dll"}
-& $compiler "/out:$dir\GPUKeybench.exe" @wpf /r:System.Xaml.dll "/resource:$PSScriptRoot\assets\key.png,key.png" @common "$src\App.cs"
+& $compiler "/out:$dir\GPUKeybench.exe" "/win32manifest:$src\app.manifest" @wpf /r:System.Xaml.dll "/resource:$PSScriptRoot\assets\key.png,key.png" @common "$src\App.cs"
 if($LASTEXITCODE){throw 'GUI build failed.'}
 if(!$ClassicRoot){Copy-Item -LiteralPath "$src\worker.py","$src\lt.py" -Destination $dir}
 Copy-Item -LiteralPath "$PSScriptRoot\LICENSE" -Destination $dir

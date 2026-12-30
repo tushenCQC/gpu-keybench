@@ -10,7 +10,7 @@ Windows 上的单卡 NVIDIA 状态查看与矩阵计算短测工具。查看 CUD
 
 ## 使用
 
-1. 下载 Release 下的 `GPU-Keybench-1.0.0-win-x64.zip`，完整解压到本地文件夹，运行 `GPUKeybench.exe`。测试平台为 Windows 11 x64、.NET Framework 4.8 和一张 NVIDIA RTX 4060 Ti。使用本机 NVIDIA 驱动提供的 nvidia-smi、NVML 和 CUDA。多个 NVIDIA 设备同时可见时会停止测试。
+1. 下载 Release 下的 `GPU-Keybench-1.0.1-win-x64.zip`，完整解压到本地文件夹，运行 `GPUKeybench.exe`。测试平台为 Windows 11 x64、.NET Framework 4.8 和一张 NVIDIA RTX 4060 Ti。使用本机 NVIDIA 驱动提供的 nvidia-smi、NVML 和 CUDA。多个 NVIDIA 设备同时可见时会停止测试。
 2. 查看状态无需 Python。若要跑分，点击“选择 Python”，选中已装 CUDA 版 PyTorch 的 **python.exe**。也可设置环境变量 `GPU_KEYBENCH_PYTHON` 为该文件的绝对路径，环境变量优先。开发时测试过 Python 3.12、PyTorch 2.14.1+cu130。下载包不含 Python、PyTorch 或 NVIDIA 二进制文件。
 3. 先暂停渲染等负载，按 **T** 运行短测，按 **F5** 刷新。跑分会临时增加功耗和温度，建议保留至少 3 GiB 可用显存。软件不需要管理员权限。发行文件未做商业代码签名，请核对 SHA-256。
 4. 点击“设为基准”保存希望比较的状态。确认后会替换旧参考值，后续按相同方法复测。只有你亲自确认处于原厂状态时，这份基准才可以称为原厂值。工具按显卡型号、显存容量、驱动和 PyTorch/CUDA 版本筛选参考值，换同型号显卡请重建基准。
