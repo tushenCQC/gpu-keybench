@@ -4,6 +4,8 @@
 
 Windows 上的单卡 NVIDIA 状态查看与矩阵计算短测工具。查看 CUDA 核心、SM、功耗和温度，保存自己的基准，比较 FP16、BF16、FP8、TF32 和 FP32 吞吐量。中英文界面可随时切换。软件只读显卡状态，不修改驱动、固件、时钟、功耗或启动配置。
 
+**RTX 4060 Ti 16 GB 同卡实测** · [中文报告](https://github.com/tushenCQC/gpu-keybench/blob/b0d98e1f1a5e703073eda5e007221d92bfacb3e6/issue433-follow-up/Report-ZH.pdf) · [English](https://github.com/tushenCQC/gpu-keybench/blob/b0d98e1f1a5e703073eda5e007221d92bfacb3e6/issue433-follow-up/Report-EN.pdf) · [脱敏证据包](https://raw.githubusercontent.com/tushenCQC/gpu-keybench/b0d98e1f1a5e703073eda5e007221d92bfacb3e6/Issue433-evidence-MIT.zip) · [复算与许可](https://github.com/tushenCQC/gpu-keybench/blob/b0d98e1f1a5e703073eda5e007221d92bfacb3e6/issue433-follow-up/README.md)
+
 ![英文对照示例](docs/compare-en.png)
 
 上图为离线演示数据。另有[中文基准示例](docs/baseline-zh.png)与[等待测试状态](docs/idle-en.png)。公开包不会预置其他用户的跑分。
@@ -56,4 +58,4 @@ Windows 上的单卡 NVIDIA 状态查看与矩阵计算短测工具。查看 CUD
 
 界面信息层次参考 [Fan Control](https://github.com/Rem0o/FanControl.Releases) 与 [Libre Hardware Monitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)。FP8 候选选择的实验思路参考 [Harry Chen 的 GEMM 研究](https://github.com/Harry-Chen/unlocked-ada-gemm)。本项目独立实现，未附带上游固件、第三方图标、显卡驱动或测试报告。由作者使用 AI 辅助开发和验证。
 
-源码公开，采用 [MIT + NO CLAUDE License 1.0](LICENSE)（`LicenseRef-MITNC-1.0`）。这是一份带有特定主体排除条款的自定义许可证，和标准 MIT 许可不同。请在使用、再分发和修改前阅读完整条款。
+GPU Keybench 使用标准 [MIT 许可证](LICENSE)。欢迎使用、修改、分发或将代码及文档收录到其他仓库。复制软件的全部或实质部分时，请一并保留版权声明和许可文本。配套实测数据的许可见[报告分支](https://github.com/tushenCQC/gpu-keybench/tree/report-rtx-4060-ti-16gb)。

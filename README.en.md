@@ -4,6 +4,8 @@
 
 A bilingual Windows dashboard for a single NVIDIA GPU. Check SM and CUDA core counts, power and temperature, then compare FP16, BF16, FP8, TF32 and FP32 throughput against your own measurements. Keybench does not change clocks, power limits, drivers, firmware or boot settings.
 
+**RTX 4060 Ti 16 GB benchmark** · [English report](https://github.com/tushenCQC/gpu-keybench/blob/b0d98e1f1a5e703073eda5e007221d92bfacb3e6/issue433-follow-up/Report-EN.pdf) · [中文](https://github.com/tushenCQC/gpu-keybench/blob/b0d98e1f1a5e703073eda5e007221d92bfacb3e6/issue433-follow-up/Report-ZH.pdf) · [Redacted evidence](https://raw.githubusercontent.com/tushenCQC/gpu-keybench/b0d98e1f1a5e703073eda5e007221d92bfacb3e6/Issue433-evidence-MIT.zip) · [Replication and license](https://github.com/tushenCQC/gpu-keybench/blob/b0d98e1f1a5e703073eda5e007221d92bfacb3e6/issue433-follow-up/README.md)
+
 ![Sample comparison with synthetic scores](docs/compare-en.png)
 
 All example screenshots use synthetic data. [Chinese example](docs/baseline-zh.png) · [Before a run](docs/idle-en.png)
@@ -57,4 +59,4 @@ Install the official Python MCP SDK 1.x in an isolated test environment. Run `py
 
 The dashboard draws on the information hierarchy of [Fan Control](https://github.com/Rem0o/FanControl.Releases) and [Libre Hardware Monitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor). FP8 experiments were informed by [Harry Chen's GEMM research](https://github.com/Harry-Chen/unlocked-ada-gemm). This independent, AI-assisted implementation includes no upstream firmware, third-party icons, drivers or personal benchmark reports.
 
-Source available under the [MIT + NO CLAUDE License 1.0](LICENSE), `LicenseRef-MITNC-1.0`. This custom license excludes specified parties and differs from standard MIT. Read the complete terms before using or redistributing the software.
+GPU Keybench uses the standard [MIT License](LICENSE). You may use, modify, redistribute and include the code or documentation in another repository. Keep the copyright and permission notices with copies or substantial portions. See the [report branch](https://github.com/tushenCQC/gpu-keybench/tree/report-rtx-4060-ti-16gb) for the benchmark data license.
