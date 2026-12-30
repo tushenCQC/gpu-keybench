@@ -1,0 +1,14 @@
+/dist/
+/build/
+*.g.cs
+*.pdb
+__pycache__/
+*.pyc
+*.log
+*.json
+*.csv
+*.zip
+*.exe
+.env
+.vs/
+.vscode/
